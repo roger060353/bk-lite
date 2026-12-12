@@ -4,6 +4,10 @@ import React from 'react';
 import { Alert, Button, Form, Input, InputNumber, Modal, Segmented, Select, Tabs, Tag } from 'antd';
 import type { FormInstance } from 'antd';
 import { useTranslation } from '@/utils/i18n';
+import {
+  collectionHintText,
+  resolveCollectionFieldHint
+} from '@/app/monitor/hooks/integration/collectionFieldHints';
 import CodeEditor from '@/components/code-editor';
 import {
   SCRIPT_MIN_INTERVAL_SECONDS,
@@ -215,9 +219,31 @@ export const ScriptIntervalField: React.FC<{
   const { t } = useTranslation();
   const intervalLocked =
     mode === 'edit' && intervalField?.editable === false;
+  const intervalHint = collectionHintText(
+    resolveCollectionFieldHint(
+      'interval',
+      {
+        guideShort: intervalField?.guide_short,
+        tooltip: intervalField?.tooltip,
+        description: intervalField?.description
+      },
+      {
+        intervalIntro: t(
+          'monitor.integrations.intervalEmptyIntro',
+          '监控数据的采集时间间隔，单位为秒。'
+        ),
+        intervalSupplement: t(
+          'monitor.integrations.intervalRelationSupplement',
+          '指标采集的时间间隔。建议不大于告警策略的汇聚周期，否则单个汇聚窗口内的样本可能不足。该参数与告警策略的检测频率相互独立。'
+        ),
+        timeoutSupplement: '',
+        nodeHint: ''
+      }
+    )
+  );
 
   return (
-    <div className="mb-3 inline-block" style={{ width: SCRIPT_INTERVAL_WIDTH }}>
+    <div className="mb-3 max-w-[640px]">
       <Form.Item
         className="mb-0"
         name="interval"
@@ -257,6 +283,11 @@ export const ScriptIntervalField: React.FC<{
           style={{ width: SCRIPT_INTERVAL_WIDTH }}
         />
       </Form.Item>
+      {intervalHint ? (
+        <div className="mt-1 whitespace-pre-line text-[12px] leading-[18px] text-[var(--color-text-3)]">
+          {intervalHint}
+        </div>
+      ) : null}
       <div className="mt-1 text-[12px] leading-[18px] text-[var(--color-text-3)]">
         {t(
           'monitor.integrations.scriptTimeoutFollowsInterval',
